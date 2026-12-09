@@ -1,12 +1,11 @@
 """Prometheus metrics middleware for FastAPI."""
 
 import time
-from typing import Callable
+from collections.abc import Callable
 
 from fastapi import Request
-from prometheus_client import Counter, Histogram, Gauge
+from prometheus_client import Counter, Gauge, Histogram
 from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.types import ASGIApp
 
 # Request metrics
 http_requests_total = Counter(
@@ -63,7 +62,6 @@ class PrometheusMiddleware(BaseHTTPMiddleware):
             return await call_next(request)
 
         method = request.method
-        path = request.url.path
 
         start_time = time.time()
         status_code = 500
@@ -75,9 +73,7 @@ class PrometheusMiddleware(BaseHTTPMiddleware):
             return response
         except Exception as exc:
             exception_type = type(exc).__name__
-            http_request_exceptions_total.labels(
-                method=method, exception_type=exception_type
-            ).inc()
+            http_request_exceptions_total.labels(method=method, exception_type=exception_type).inc()
             raise
         finally:
             # Record timing and status

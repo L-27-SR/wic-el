@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 
-from app.api.routes import health, tasks, metrics, prometheus_proxy
+from app.api.routes import health, metrics, prometheus_proxy, tasks
 
 api_router = APIRouter()
 api_router.include_router(health.router)

@@ -6,11 +6,9 @@ Minikube and production Kubernetes environments, with graceful degradation
 when Kubernetes is unavailable or in-cluster authentication is not configured.
 """
 
-import json
 import logging
 import os
 from dataclasses import dataclass
-from typing import Optional
 
 import httpx
 
@@ -30,13 +28,13 @@ class KubernetesClusterInfo:
     """Information about the Kubernetes cluster."""
 
     connected: bool
-    version: Optional[str] = None
+    version: str | None = None
     nodes_ready: int = 0
     nodes_total: int = 0
     pods_running: int = 0
     pods_total: int = 0
-    namespace: Optional[str] = None
-    error: Optional[str] = None
+    namespace: str | None = None
+    error: str | None = None
 
 
 class KubernetesClient:
@@ -47,11 +45,11 @@ class KubernetesClient:
     """
 
     def __init__(self):
-        self._client: Optional[httpx.Client] = None
+        self._client: httpx.Client | None = None
         self._connected: bool = False
-        self._connection_error: Optional[str] = None
+        self._connection_error: str | None = None
 
-    def _get_client(self) -> Optional[httpx.Client]:
+    def _get_client(self) -> httpx.Client | None:
         """Lazily create and validate the Kubernetes API client."""
         if self._client is not None:
             return self._client
@@ -70,7 +68,7 @@ class KubernetesClient:
 
         try:
             # Read the service account token
-            with open(TOKEN_PATH, "r") as f:
+            with open(TOKEN_PATH) as f:
                 token = f.read().strip()
 
             # Read the CA certificate
@@ -129,16 +127,12 @@ class KubernetesClient:
             pods_response = client.get("/api/v1/namespaces/task-board/pods")
             pods_data = pods_response.json() if pods_response.status_code == 200 else {}
             pods = pods_data.get("items", [])
-            pods_running = sum(
-                1
-                for pod in pods
-                if pod.get("status", {}).get("phase") == "Running"
-            )
+            pods_running = sum(1 for pod in pods if pod.get("status", {}).get("phase") == "Running")
 
             # Get current namespace
             namespace = None
             if os.path.exists(NAMESPACE_PATH):
-                with open(NAMESPACE_PATH, "r") as f:
+                with open(NAMESPACE_PATH) as f:
                     namespace = f.read().strip()
 
             return KubernetesClusterInfo(

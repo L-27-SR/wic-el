@@ -41,7 +41,7 @@ jobs:
         working-directory: application/frontend
       - run: docker build -t task-board-backend:ci application/backend
       - run: docker build -t task-board-frontend:ci application/frontend
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -50,7 +50,7 @@ jobs:
           ignore-unfixed: true
           exit-code: '1'
           trivyignores: .trivyignore
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@0.36.0
         with:
           scan-type: image
           image-ref: task-board-backend:ci
@@ -58,7 +58,7 @@ jobs:
           ignore-unfixed: true
           exit-code: '1'
           trivyignores: .trivyignore
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@0.36.0
         with:
           scan-type: image
           image-ref: task-board-frontend:ci

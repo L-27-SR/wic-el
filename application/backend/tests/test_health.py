@@ -20,7 +20,7 @@ def test_application_health_reports_database(client: TestClient) -> None:
     assert response.status_code == 200
     body = response.json()
     assert body["status"] == "ok"
-    assert body["checks"] == [{"name": "database", "status": "ok"}]
+    assert body["checks"] == [{"name": "database", "status": "ok", "details": None}]
     assert body["version"]
 
 
@@ -47,7 +47,7 @@ def test_readiness_returns_503_when_database_is_down(client: TestClient) -> None
     assert response.status_code == 503
     body = response.json()
     assert body["status"] == "degraded"
-    assert body["checks"] == [{"name": "database", "status": "error"}]
+    assert body["checks"] == [{"name": "database", "status": "error", "details": None}]
 
 
 def test_service_info(client: TestClient) -> None:

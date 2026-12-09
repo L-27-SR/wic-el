@@ -93,7 +93,9 @@ describe('DevOps Task Board', () => {
 
     await user.click(screen.getByRole('button', { name: '15m' }))
     expect(screen.getByText('API traffic · requests per minute · 15m')).toBeInTheDocument()
-    expect(screen.getAllByText('Synthetic')).toHaveLength(4)
+    expect(await screen.findByText(/Monitoring unavailable:/)).toBeInTheDocument()
+    expect(screen.getByText('API requests · simulated')).toBeInTheDocument()
+    expect(screen.getByText('Simulated data')).toBeInTheDocument()
   })
 
   it('simulates a security gate blocking a release', async () => {

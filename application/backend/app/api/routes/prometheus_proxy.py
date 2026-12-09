@@ -35,7 +35,10 @@ async def get_observability_metrics() -> dict:
             latency_response = await client.get(
                 f"{PROMETHEUS_URL}/api/v1/query",
                 params={
-                    "query": 'histogram_quantile(0.95, http_request_duration_seconds_bucket{method="GET"})',
+                    "query": (
+                        "histogram_quantile(0.95, "
+                        'http_request_duration_seconds_bucket{method="GET"})'
+                    ),
                 },
             )
             latency_data = latency_response.json()
@@ -44,7 +47,10 @@ async def get_observability_metrics() -> dict:
             error_response = await client.get(
                 f"{PROMETHEUS_URL}/api/v1/query",
                 params={
-                    "query": 'rate(http_requests_total{status=~"5.."}[1m]) / rate(http_requests_total[1m]) * 100',
+                    "query": (
+                        'rate(http_requests_total{status=~"5.."}[1m]) / '
+                        "rate(http_requests_total[1m]) * 100"
+                    ),
                 },
             )
             error_data = error_response.json()
