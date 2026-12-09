@@ -16,15 +16,6 @@ variable "cluster_version" {
   default     = "1.33"
 }
 
-variable "cluster_admin_cidrs" {
-  description = "Public IPv4 CIDRs allowed to reach the Kubernetes API. Set this to your current public IP /32. Required for security."
-  type        = list(string)
-  validation {
-    condition     = length(var.cluster_admin_cidrs) > 0
-    error_message = "cluster_admin_cidrs must not be empty. Provide your IP as [\"YOUR_IP/32\"]."
-  }
-}
-
 variable "node_instance_types" {
   description = "EC2 instance types for the managed node group. Smaller instances reduce cost."
   type        = list(string)

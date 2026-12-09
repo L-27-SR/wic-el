@@ -1,10 +1,6 @@
 # Example terraform.tfvars for EKS deployment
 # Copy this to terraform.tfvars and populate with your values
 
-# Your current public IP address (required for API access security)
-# To find your IP, run: curl https://ifconfig.me
-cluster_admin_cidrs = ["203.0.113.0/32"]
-
 # Optional overrides:
 # aws_region = "us-east-1"
 # project_name = "devsecops-task-board"

@@ -9,7 +9,7 @@ run it successfully.
 |---|---|---|
 | Automated CI/CD with security gates | Configured | `.github/workflows/ci.yaml`, `security-scan.yaml`, and `build-publish.yaml` run validation and Trivy filesystem/image gates before GHCR publishing; successful releases commit immutable image tags to Helm values. GitHub must run these successfully before this is complete. |
 | Three-tier application live on EKS | App and deployment definitions exist; not live | Existing React + FastAPI + PostgreSQL application is retained. Helm chart and optional EKS Terraform are present. AWS resources have not been provisioned and the chart has not been installed. See `helm/task-board/README.md` for the required out-of-Git secret and image access setup. |
-| Terraform-provisioned infrastructure | Configured; not applied | `terraform/eks` defines a VPC, EKS control plane, and managed node group. Applying creates billable AWS resources and requires AWS credentials plus an administrator CIDR. |
+| Terraform-provisioned infrastructure | Configured; not applied | `terraform/eks` defines a VPC, EKS control plane, and managed node group. Applying creates billable AWS resources and requires AWS credentials plus VPN or another approved path into the VPC because the EKS API is private-only. |
 | GitOps deployment with Argo CD | Configured; not synced | `argocd/applications/task-board.yaml` points to the repository Helm chart and enables automated sync/self-heal. Argo CD must be installed and a sync observed. |
 | Automated tests in pipeline | Configured | Backend pytest and Ruff, frontend Vitest/Oxlint/build, and Compose config validation run in GitHub Actions. A successful hosted run remains to be observed. |
 
@@ -35,8 +35,8 @@ The repository keeps local Compose/Minikube as the free development path.
    contents/packages write permissions. Branch protection must also allow the
    automation commit to update Helm image tags, or that update step must be
    adapted to open a reviewed pull request.
-3. Review and apply Terraform with a narrow API CIDR after evaluating cost; no
-   defaults are set for the API CIDR.
+3. Review Terraform costs and ensure an approved network path into the VPC is
+   available before applying; the EKS API endpoint is private-only.
 4. Install Argo CD, sync the chart, verify the app and PostgreSQL become Ready,
    then demonstrate a Git change and drift reconciliation.
 5. Demonstrate rollback using a Git revert or previously published image tag.

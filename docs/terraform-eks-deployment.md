@@ -22,8 +22,8 @@ This guide covers the cloud-native DevSecOps Platform's Terraform-based AWS EKS 
 
 - **Cluster Version**: 1.33 (default; supports 1.28–1.36)
 - **Endpoint Access**:
-  - Public: Enabled with CIDR restriction (requires `cluster_admin_cidrs`)
-  - Private: Enabled (supports VPC endpoint access)
+  - Public: Disabled
+  - Private: Enabled; operators need VPN or another approved path into the VPC
 - **Admin Permissions**: Cluster creator has admin permissions
 - **Managed Node Group**:
   - **Name**: `{project_name}-nodes`
@@ -48,7 +48,7 @@ This guide covers the cloud-native DevSecOps Platform's Terraform-based AWS EKS 
 - Cluster creator has admin permissions for initial setup
 - Nodes in private subnets (not directly exposed to internet)
 - NAT gateway for outbound access only
-- Public API endpoint restricted by CIDR (requires `cluster_admin_cidrs`)
+- Private-only API endpoint (not reachable directly from the public internet)
 - ECR and SSM permissions for nodes
 - Default tags applied to all resources (Project, ManagedBy)
 
@@ -112,13 +112,8 @@ cd terraform/eks
 # Copy the example file
 cp terraform.tfvars.example terraform.tfvars
 
-# Edit with your IP address (find it with: curl https://ifconfig.me)
+# Edit optional region, cluster, and node-size overrides if needed.
 edit terraform.tfvars
-```
-
-**Required variables in `terraform.tfvars`**:
-```hcl
-cluster_admin_cidrs = ["YOUR_PUBLIC_IP/32"]
 ```
 
 **Optional overrides**:
@@ -227,7 +222,6 @@ helm upgrade --install task-board helm/task-board \
 | `aws_region` | string | "us-east-1" | AWS region for deployment |
 | `project_name` | string | "devsecops-task-board" | Resource naming prefix |
 | `cluster_version` | string | "1.33" | Kubernetes version |
-| `cluster_admin_cidrs` | list(string) | **(required)** | Allowed IPs for API access |
 | `node_instance_types` | list(string) | ["t3.small"] | EC2 instance types |
 | `node_desired_size` | number | 1 | Desired node count |
 | `node_min_size` | number | 1 | Minimum node count |
@@ -340,19 +334,14 @@ aws ssm start-session --target INSTANCE_ID --region us-east-1
 
 **Causes**:
 - kubeconfig not updated
-- API endpoint not in cluster_admin_cidrs
+- No VPN or approved route into the VPC for its private API endpoint
 
 **Solution**:
 ```bash
 # Re-run kubeconfig update
 aws eks update-kubeconfig --region us-east-1 --name devsecops-task-board
 
-# Verify your IP is in cluster_admin_cidrs
-# Check via terraform: terraform output -json | jq '.cluster_admin_cidrs'
-# Or check via AWS: aws eks describe-cluster --name devsecops-task-board | jq '.cluster.resourcesVpcConfig.publicAccessCidrs'
-
-# If needed, update terraform.tfvars and re-apply
-terraform apply
+# Confirm your VPN or approved route into the VPC is active, then retry.
 ```
 
 ### High AWS Costs (Unexpected Charges)
@@ -504,16 +493,8 @@ TF_LOG=DEBUG terraform plan
 
 ### API Endpoint Access
 
-The cluster API is public but restricted by `cluster_admin_cidrs`. To allow additional users:
-
-```hcl
-# In terraform.tfvars
-cluster_admin_cidrs = [
-  "203.0.113.0/32",    # Your home IP
-  "198.51.100.0/24",   # Office network
-  "192.0.2.0/32"       # VPN endpoint
-]
-```
+The cluster API is private-only. Admins must connect through a VPN or another
+approved private route into the VPC before using `kubectl`.
 
 ### Node Access
 

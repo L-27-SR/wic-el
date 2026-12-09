@@ -36,8 +36,7 @@ module "eks" {
 
   cluster_name                   = local.name
   cluster_version                = var.cluster_version
-  cluster_endpoint_public_access = true
-  cluster_endpoint_public_access_cidrs = var.cluster_admin_cidrs
+  cluster_endpoint_public_access = false
   cluster_endpoint_private_access = true
   enable_cluster_creator_admin_permissions = true
 

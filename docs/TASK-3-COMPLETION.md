@@ -1,5 +1,8 @@
 # Task 3: Terraform EKS Infrastructure - Completion Report
 
+> Historical completion snapshot. The current EKS API endpoint is private-only;
+> see [terraform/eks/README.md](../terraform/eks/README.md) for current behavior.
+
 **Date**: 2024
 **Status**: ✅ COMPLETE
 **Commits**: 1 (cb4aa8c)

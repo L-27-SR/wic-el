@@ -1,5 +1,9 @@
 # Terraform EKS Configuration Validation Report
 
+> Historical snapshot of an earlier configuration. The current Terraform
+> endpoint is private-only; see [terraform/eks/README.md](../terraform/eks/README.md)
+> before planning or applying.
+
 **Date**: 2024
 **Status**: ✅ READY FOR DEPLOYMENT (pending AWS credentials)
 **Validation Method**: Static code analysis (no AWS API calls)
