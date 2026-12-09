@@ -1,0 +1,46 @@
+nameOverride: ""
+namespace: task-board
+imagePullSecrets: []
+
+images:
+  frontend:
+    repository: ghcr.io/divyz-2005/cloud-native-devsecops-platform/frontend
+    tag: local
+    pullPolicy: IfNotPresent
+  backend:
+    repository: ghcr.io/divyz-2005/cloud-native-devsecops-platform/backend
+    tag: local
+    pullPolicy: IfNotPresent
+
+frontend:
+  replicas: 1
+  service:
+    type: ClusterIP
+    port: 8080
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { cpu: 250m, memory: 128Mi }
+
+backend:
+  replicas: 1
+  service:
+    port: 8000
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 384Mi }
+
+postgres:
+  image: postgres:17.8-alpine3.23
+  storage: 1Gi
+  database: taskboard
+  username: taskboard
+  existingSecretName: task-board-db
+  existingSecretKey: POSTGRES_PASSWORD
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 512Mi }
+
+ingress:
+  enabled: false
+  className: ""
+  host: task-board.local

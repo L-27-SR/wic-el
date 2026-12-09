@@ -1,0 +1,78 @@
+# ArgoCD Helm Chart values for GitOps deployment
+# Install: helm repo add argocd https://argoproj.github.io/argo-helm
+#          helm install argocd argocd/argo-cd --namespace argocd -f helm-values.yaml
+
+global:
+  domain: argocd.local
+
+configs:
+  secret:
+    # Generate with: openssl rand -base64 15
+    # Default: will use random generated secret; change for production
+    argocdServerAdminPassword: "$2a$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUm"
+  params:
+    # Enable insecure mode for local development (not production)
+    server.insecure: true
+
+server:
+  # Service type for local/dev testing
+  service:
+    type: ClusterIP
+    port: 80
+  # Optional: LoadBalancer for external access
+  # service:
+  #   type: LoadBalancer
+  #   port: 443
+
+repoServer:
+  # Helm plugin for rendering Helm charts
+  volumeMounts:
+    - name: helm-plugins
+      mountPath: /custom-tools
+
+# Resource limits (minimal for dev)
+controller:
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+
+server:
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+
+repoServer:
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+
+# Disable dex (OIDC) for local dev
+dex:
+  enabled: false
+
+# Optional: redis for caching
+redis:
+  enabled: true
+  resources:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+# Optional: PostgreSQL for large-scale use (not needed for dev)
+postgres:
+  enabled: false

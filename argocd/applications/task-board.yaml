@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: task-board
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/divyz-2005/cloud-native-devsecops-platform.git
+    targetRevision: main
+    path: helm/task-board
+    helm:
+      releaseName: task-board
+      # Use values-local.yaml for local/dev, values.yaml for production
+      valueFiles:
+        - values-local.yaml
+      # Override namespace and image settings per environment
+      parameters:
+        - name: images.backend.pullPolicy
+          value: IfNotPresent
+        - name: images.frontend.pullPolicy
+          value: IfNotPresent
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: task-board
+  syncPolicy:
+    automated:
+      # Prune disabled to prevent accidental deletion of persistent data (databases)
+      prune: false
+      selfHeal: true
+      # Allow empty sync to prevent errors on initial deployment
+      allowEmpty: false
+    syncOptions:
+      - CreateNamespace=true
+      - RespectIgnoreDifferences=true
+  # Automatically retry if sync fails (backoff: 5s, 1m, 5m)
+  retry:
+    limit: 5
+    backoff:
+      duration: 5s
+      factor: 2
+      maxDuration: 5m

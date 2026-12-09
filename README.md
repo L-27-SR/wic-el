@@ -1,4 +1,3 @@
-/Users/l27/.zprofile:2: no such file or directory: /usr/local/bin/brew
 # Cloud-Native DevSecOps Delivery Platform
 
 An end-to-end delivery platform around a deliberately small workload: a **React +

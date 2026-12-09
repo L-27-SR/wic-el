@@ -1,0 +1,19 @@
+# Trivy ignore file — findings that are accepted or not actionable in this project.
+# https://trivy.dev/docs/configuration/filtering/#trivyignore
+
+# AWS-0104: Unrestricted egress in EKS managed node group security group rule.
+# Location: terraform-aws-modules/eks/aws/node_groups.tf (third-party module code).
+# EKS worker nodes require unrestricted outbound access to reach the Kubernetes
+# API, ECR, and S3 endpoints. Locking down egress on a demo cluster would prevent
+# node registration. This is standard practice for EKS node groups and is in
+# upstream module code we do not control.
+AWS-0104
+
+# AWS-0164: Public subnets map a public IP address on launch.
+# Location: terraform-aws-modules/vpc/aws/main.tf (third-party module code).
+# This project deliberately omits NAT gateways to avoid recurring cost (documented
+# in terraform/eks/README.md). Without NAT, nodes in public subnets need a public
+# IP to reach the internet for pulling images. This is an intentional, documented
+# trade-off for a demo environment. The finding is in upstream module code and
+# reflects our explicit terraform/eks/main.tf configuration choice.
+AWS-0164

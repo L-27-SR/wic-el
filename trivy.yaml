@@ -1,0 +1,14 @@
+# Trivy configuration — applied to all trivy invocations in this repository.
+# https://trivy.dev/docs/references/configuration/config-file/
+#
+# Findings suppressed via .trivyignore are AWS-0104 and AWS-0164, which are in
+# third-party Terraform module code (terraform-aws-modules/eks and /vpc).
+# See .trivyignore for justification.
+
+scan:
+  skip-dirs:
+    - "**/.git"
+    - "**/node_modules"
+    - "**/.venv"
+
+ignorefile: .trivyignore
